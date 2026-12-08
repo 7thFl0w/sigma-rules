@@ -1,0 +1,30 @@
+title: Privileged Local Group Enumeration Without Caller Process Information
+id: b7e2d94a-15c6-4f38-a0d1-6c83e5f2a417
+status: test
+description: Detects enumeration of the built-in local Administrators or Remote Desktop Users group where Security Event ID 4799 carries no caller process information, which can indicate a remote RPC-based enumeration by a non-machine account.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4799
+    - https://attack.mitre.org/techniques/T1069/001/
+    - https://www.elastic.co/guide/en/security/8.5/prebuilt-rule-8-3-1-enumeration-of-privileged-local-groups-membership.html
+author: 7thFl0w
+date: 2026-11-25
+tags:
+    - attack.discovery
+    - attack.t1069.001
+    - d3fend.d3-lam
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4799
+        TargetSid:
+            - 'S-1-5-32-544'
+            - 'S-1-5-32-555'
+        CallerProcessName: '-'
+    filter_main_machine_account:
+        SubjectUserName|endswith: '$'
+    condition: selection and not filter_main_machine_account
+falsepositives:
+    - Remote inventory or compliance scanning tools that enumerate local Administrators group membership
+level: low

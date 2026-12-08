@@ -1,0 +1,25 @@
+title: RDP Session Established With Minimum Desktop Size
+id: 7c3f0d92-5a1e-4b86-9e47-2d8a6b1f03c5
+status: test
+description: Detects RDP sessions on the server where the monitor information reported by RdpCoreTS has the minimum 200x200 desktop size, which may indicate a headless or automated RDP client such as those used for command execution or lateral movement.
+references:
+    - https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/a8029f8e-01e1-4f19-af67-bcad5bdef624
+    - https://attack.mitre.org/techniques/T1021/001/
+author: 7thFl0w
+date: 2026-11-29
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001
+    - d3fend.d3-rtsd
+logsource:
+    product: windows
+    service: RemoteDesktopServices-RdpCoreTS
+detection:
+    selection:
+        EventID: 168
+        MonitorWidth: 200
+        MonitorHeight: 200
+    condition: selection
+falsepositives:
+    - Legitimate RDP clients or monitoring tools that request the minimum desktop size
+level: low

@@ -1,0 +1,28 @@
+title: Windows Event Log Service Crash Reported by WerFault
+id: 3f9c2b5e-8a41-4d7b-9e62-1c5a7d0b84f3
+status: experimental
+description: Detects WerFault.exe launched by the svchost.exe instance that hosts the Windows Event Log service, which indicates the logging service itself crashed. On systems where the service runs in its own host the parent command line ends with the service name, while on systems using a shared service group it ends with the group name only, so the shared group variant is broader and should be correlated with remote named pipe access or service stop events.
+references:
+    - https://attack.mitre.org/techniques/T1562/002/
+    - https://gist.github.com/byt3bl33d3r/3658ab04d232caf14949e84525a1bf72
+    - https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES
+author: 7thFl0w
+date: 2026-11-18
+tags:
+    - attack.defense-evasion
+    - attack.t1562.002
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_werfault:
+        Image|endswith: '\WerFault.exe'
+        ParentImage|endswith: '\svchost.exe'
+    selection_parent_split:
+        ParentCommandLine|contains: '-s EventLog'
+    selection_parent_shared:
+        ParentCommandLine|endswith: '-k LocalServiceNetworkRestricted'
+    condition: selection_werfault and 1 of selection_parent_*
+falsepositives:
+    - Crash of another service hosted in the same shared svchost group
+level: medium

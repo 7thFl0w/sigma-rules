@@ -1,0 +1,36 @@
+title: Denied Remote DCOM Launch of Objects Abused for Lateral Movement
+id: 5d2e9b73-0f84-4c1a-b6e5-3a7c81d9f420
+status: test
+description: Detects DistributedCOM event 10016 where a remote launch of the MMC20.Application, ShellBrowserWindow or ShellWindows COM object was denied, which may indicate an attempted DCOM lateral movement that failed on permissions.
+references:
+    - https://attack.mitre.org/techniques/T1021/003/
+    - https://www.mdsec.co.uk/2020/09/i-like-to-move-it-windows-lateral-movement-part-2-dcom/
+    - https://www.elastic.co/guide/en/security/current/incoming-dcom-lateral-movement-with-shellbrowserwindow-or-shellwindows.html
+author: 7thFl0w
+date: 2026-12-02
+tags:
+    - attack.lateral-movement
+    - attack.t1021.003
+    - d3fend.d3-aca
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        Provider_Name: 'Microsoft-Windows-DistributedCOM'
+        EventID: 10016
+        param2: 'Remote'
+        param3: 'Launch'
+        param4:
+            - '{49B2791A-B1AE-4C90-9B8E-E860BA07F889}'
+            - '{C08AFD90-F2A1-11D1-8455-00A0C91F3880}'
+            - '{9BA05972-F6A8-11CF-A442-00A0C90A8F39}'
+            - '{00020812-0000-0000-C000-000000000046}'
+            - '{000209FF-0000-0000-C000-000000000046}'
+            - '{0006F03A-0000-0000-C000-000000000046}'
+            - '{00021A20-0000-0000-C000-000000000046}'
+            - '{13709620-C279-11CE-A49E-444553540000}'
+    condition: selection
+falsepositives:
+    - Legitimate remote management tooling denied launch permission for these COM objects
+level: medium

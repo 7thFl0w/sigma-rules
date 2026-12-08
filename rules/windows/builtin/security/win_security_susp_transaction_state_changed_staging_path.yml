@@ -1,0 +1,29 @@
+title: Transaction State Changed by Process in Staging Directory
+id: d6b1c83f-2e47-49a5-8f0c-74a9e2b5c103
+status: test
+description: Detects a Security 4985 transaction state change event where the process runs from a user-writable staging directory, which can indicate abuse of transactional operations such as Process Doppelgänging.
+references:
+    - https://attack.mitre.org/techniques/T1055/013/
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4985
+author: 7thFl0w
+date: 2026-11-23
+tags:
+    - attack.stealth
+    - attack.privilege-escalation
+    - attack.t1055.013
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4985
+        ProcessName|contains:
+            - ':\ProgramData\'
+            - ':\Users\Public\'
+            - '\AppData\'
+            - '\Temp\'
+    condition: selection
+falsepositives:
+    - Legitimate installers or updaters running from staging directories that use transactional file operations
+level: medium

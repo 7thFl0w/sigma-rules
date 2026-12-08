@@ -1,0 +1,31 @@
+title: Internet Explorer Process Access to Shell With Unbacked CallTrace
+id: b5d20e97-6c13-4f8a-8e41-07a9c3f2d5b1
+status: test
+description: Detects Internet Explorer (iexplore.exe) accessing a command shell or script host process where the CallTrace contains unresolved (UNKNOWN) modules, suggesting the process creation was triggered from memory not backed by a loaded module, as seen in browser exploitation.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2018-15982
+    - https://helpx.adobe.com/security/products/flash-player/apsb18-42.html
+author: 7thFl0w
+date: 2026-11-28
+tags:
+    - attack.execution
+    - attack.t1203
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    category: process_access
+detection:
+    selection:
+        SourceImage|endswith: '\iexplore.exe'
+        TargetImage|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+        CallTrace|contains: 'UNKNOWN'
+    condition: selection
+falsepositives:
+    - Unknown
+level: high

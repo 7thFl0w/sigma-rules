@@ -1,0 +1,31 @@
+title: RDP ActiveX Client DLL Loaded by Unusual Process
+id: 3f02b970-b481-4fae-aa45-23bbf1a5cede
+status: test
+description: Detects mstscax.dll, the Remote Desktop Services ActiveX client, being loaded by a process other than the known RDP clients, which tools such as SharpRDP use to perform authenticated command execution over RDP from a console application.
+references:
+    - https://www.elastic.co/guide/en/security/8.19/suspicious-rdp-activex-client-loaded.html
+    - https://specterops.io/blog/2020/01/22/revisiting-remote-desktop-lateral-movement
+    - https://attack.mitre.org/techniques/T1021/001/
+author: 7thFl0w
+date: 2026-12-06
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    category: image_load
+detection:
+    selection:
+        ImageLoaded|endswith: '\mstscax.dll'
+    filter_main_rdp_clients:
+        Image:
+            - 'C:\Windows\System32\mstsc.exe'
+            - 'C:\Windows\SysWOW64\mstsc.exe'
+            - 'C:\Windows\System32\vmconnect.exe'
+            - 'C:\Windows\System32\WindowsSandboxClient.exe'
+            - 'C:\Windows\System32\hvsirdpclient.exe'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Remote desktop management tools that embed the RDP ActiveX client
+level: medium

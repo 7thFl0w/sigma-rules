@@ -1,0 +1,30 @@
+title: Remote Service Control Manager Pipe Access with Write Rights
+id: 3dd10494-113e-4d22-a103-c8bf6ae3b373
+status: test
+description: Detects a network client opening the svcctl named pipe on IPC$ with write access (Event ID 5145), matching both raw access codes (%%4417) and resolved text (WriteData), which allows remote service creation or control through the Service Control Manager RPC interface.
+references:
+    - https://detection.fyi/sigmahq/sigma/windows/builtin/security/win_security_svcctl_remote_service
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145
+author: 7thFl0w
+date: 2026-12-03
+tags:
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1569.002
+    - d3fend.d3-ipcta
+logsource:
+    product: windows
+    service: security
+    definition: 'The advanced audit policy setting "Object Access > Audit Detailed File Share" must be configured for Success'
+detection:
+    selection:
+        EventID: 5145
+        ShareName|endswith: '\IPC$'
+        RelativeTargetName: 'svcctl'
+        AccessList|contains:
+            - '%%4417'
+            - 'WriteData'
+    condition: selection
+falsepositives:
+    - Administrators managing services remotely with sc.exe or Server Manager
+level: medium

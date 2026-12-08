@@ -1,0 +1,25 @@
+title: Boot Configuration Data Loaded With Test Signing Enabled
+id: 8d6a1c4f-2e7b-4b39-a5f0-7c3e91d2b6a8
+status: experimental
+description: Detects a boot-time Boot Configuration Data load (Event ID 4826) in which the TestSigning option is enabled, allowing Windows to load test-signed kernel-mode drivers. Outside of driver development or test systems this weakens driver signature enforcement and may indicate preparation for loading an unsigned or self-signed driver after a reboot.
+references:
+    - https://attack.mitre.org/techniques/T1553/006/
+    - https://learn.microsoft.com/en-au/windows-hardware/drivers/install/the-testsigning-boot-configuration-option
+    - https://learn.microsoft.com/fr-fr/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4826
+author: 7thFl0w
+date: 2026-11-16
+tags:
+    - attack.defense-evasion
+    - attack.t1553.006
+    - d3f:DriverLoadIntegrityChecking
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4826
+        TestSigning: '%%1842'
+    condition: selection
+falsepositives:
+    - Systems used for kernel-mode driver development or testing with test signing intentionally enabled
+level: medium

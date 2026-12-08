@@ -1,0 +1,32 @@
+title: PowerShell Outbound Connection to RPC Endpoint Mapper
+id: 59b85a9b-3b72-49d1-9587-2022094fcf31
+name: powershell_outbound_rpc_epmap
+status: test
+description: Detects a PowerShell process initiating a TCP connection to port 135 (RPC endpoint mapper) on a non-loopback host, which remote scheduled task, WMI and DCOM operations use before binding to a dynamic RPC port; intended as a building block for correlation rather than a standalone alert.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: 7thFl0w
+date: 2026-12-06
+tags:
+    - attack.lateral-movement
+    - attack.t1053.005
+    - d3fend.d3-caa
+logsource:
+    product: windows
+    category: network_connection
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\powershell_ise.exe'
+        Initiated: true
+        DestinationPort: 135
+    filter_main_localhost:
+        DestinationIp:
+            - '127.0.0.1'
+            - '::1'
+    condition: selection and not filter_main_localhost
+falsepositives:
+    - Administrative scripts that query remote hosts over RPC or WMI
+level: informational

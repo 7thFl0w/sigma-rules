@@ -1,0 +1,28 @@
+title: BITS Job Created by Desktopimgdownldr With Non-System Owner
+id: 4b9e2c70-d835-4a1f-b6c3-07f8a5e1d294
+status: test
+description: Detects creation of a BITS job by desktopimgdownldr.exe where the job owner is not a system account, which can indicate abuse of the lock screen image downloader as an alternative file downloader to certutil.
+references:
+    - https://www.sentinelone.com/labs/living-off-windows-land-a-new-native-file-downldr/
+    - https://www.elastic.co/guide/en/security/current/remote-file-download-via-desktopimgdownldr-utility.html
+    - https://attack.mitre.org/techniques/T1197/
+author: 7thFl0w
+date: 2026-11-29
+tags:
+    - attack.command-and-control
+    - attack.t1105
+    - attack.t1197
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    service: bits-client
+detection:
+    selection:
+        EventID: 3
+        processPath|endswith: '\desktopimgdownldr.exe'
+    filter_main_system_owner:
+        jobOwner|startswith: 'NT AUTHORITY\'
+    condition: selection and not filter_main_system_owner
+falsepositives:
+    - Unknown
+level: medium

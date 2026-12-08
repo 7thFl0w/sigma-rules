@@ -1,0 +1,59 @@
+title: Named Pipe Reconnaissance Candidate via IPC$ Share Access
+id: 8d3a5f17-62c4-4b9e-a1f0-5e7c2b94d6a8
+name: win_security_ipc_recon_named_pipe_access
+status: test
+description: Detects a non-machine account opening the samr, lsarpc or srvsvc named pipes through the IPC$ share, as recorded by Security Event ID 5145, which is the base event for the correlation rule below.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145
+author: 7thFl0w
+date: 2026-11-25
+tags:
+    - attack.discovery
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5145
+        ShareName|endswith: '\IPC$'
+        RelativeTargetName:
+            - 'samr'
+            - 'lsarpc'
+            - 'srvsvc'
+    filter_main_machine_account:
+        SubjectUserName|endswith: '$'
+    condition: selection and not filter_main_machine_account
+falsepositives:
+    - Unknown
+level: informational
+---
+title: Multiple Recon Named Pipes Accessed via IPC$ in a Short Time Window
+id: c41e7b90-3f28-4d65-8a1b-9e0d6f2a7c53
+status: test
+description: Detects one account accessing at least three distinct recon-related named pipes (samr, lsarpc, srvsvc) through IPC$ from the same source within ten seconds, which is consistent with automated Active Directory enumeration tooling such as BloodHound collectors.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145
+    - https://wazuh.com/blog/detecting-sharphound-active-directory-activities/
+    - https://www.darktrace.com/blog/making-the-red-team-wave-the-white-flag-with-darktrace-ai
+author: 7thFl0w
+date: 2026-11-25
+tags:
+    - attack.discovery
+    - attack.t1087.002
+    - attack.t1069.002
+    - d3fend.d3-rapa
+correlation:
+    type: value_count
+    rules:
+        - win_security_ipc_recon_named_pipe_access
+    group-by:
+        - Computer
+        - IpAddress
+        - SubjectUserName
+    timespan: 10s
+    condition:
+        gte: 3
+        field: RelativeTargetName
+falsepositives:
+    - Legitimate administrative or inventory tools that enumerate local groups and sessions over SMB
+level: medium

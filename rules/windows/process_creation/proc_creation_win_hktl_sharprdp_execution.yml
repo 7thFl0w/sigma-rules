@@ -1,0 +1,28 @@
+title: HackTool - SharpRDP Execution
+id: eb3da9be-1b47-49f5-b6e7-7a52a8e2a59f
+status: test
+description: Detects execution of SharpRDP, a .NET console tool that runs commands on a remote host through the RDP ActiveX client, by its original file name or by its key=value arguments (computername= and command=).
+references:
+    - https://github.com/0xthirteen/SharpRDP
+    - https://specterops.io/blog/2020/01/22/revisiting-remote-desktop-lateral-movement
+    - https://attack.mitre.org/techniques/T1021/001/
+author: 7thFl0w
+date: 2026-12-06
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001
+    - d3fend.d3-psa
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_img:
+        OriginalFileName: 'SharpRDP.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'computername='
+            - 'command='
+    condition: 1 of selection_*
+falsepositives:
+    - Unknown
+level: high

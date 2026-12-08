@@ -1,0 +1,50 @@
+title: Outbound SMB Connection Event Base for Fan-Out Detection
+id: 5b7e1a93-d4c8-4f26-a09b-7c3e82f5d160
+name: net_connection_win_outbound_smb_connection
+status: test
+description: Detects outbound TCP connections to port 445 recorded by Sysmon Event ID 3, which serve as the base event for the SMB fan-out correlation rule below.
+references:
+    - https://attack.mitre.org/detectionstrategies/DET0182
+author: 7thFl0w
+date: 2026-11-28
+tags:
+    - attack.discovery
+logsource:
+    product: windows
+    category: network_connection
+detection:
+    selection:
+        Initiated: true
+        DestinationPort: 445
+    condition: selection
+falsepositives:
+    - Unknown
+level: informational
+---
+title: Host Connecting to Many Distinct Hosts over SMB in a Short Time Window
+id: a3d96f28-71b4-4c0e-85e2-1f9b0c47e6d3
+status: test
+description: Detects a single host making outbound SMB connections to at least five distinct destination IP addresses within ten seconds, which is consistent with session or logged-on user hunting tools such as PowerView Invoke-UserHunter.
+references:
+    - https://attack.mitre.org/detectionstrategies/DET0182
+    - https://specterops.io/blog/2024/06/21/deconstructing-logon-session-enumeration
+    - https://www.slideshare.net/harmj0y/i-hunt-sys-admins-20
+author: 7thFl0w
+date: 2026-11-28
+tags:
+    - attack.discovery
+    - attack.t1018
+    - d3fend.d3-nta
+correlation:
+    type: value_count
+    rules:
+        - net_connection_win_outbound_smb_connection
+    group-by:
+        - Computer
+    timespan: 10s
+    condition:
+        gte: 5
+        field: DestinationIp
+falsepositives:
+    - Vulnerability scanners or patch and inventory management servers that connect to many hosts over SMB
+level: medium

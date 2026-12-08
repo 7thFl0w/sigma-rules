@@ -1,0 +1,31 @@
+title: Control Panel Applet Execution From Non-System Path Logged by PCA
+id: d4a81f36-72c9-4e5b-9a03-b6e1c58f2d97
+status: test
+description: Detects a Program Compatibility Assistant event where the ControlPanelApplet resolver fires for a Control Panel item (.cpl) located outside the Windows system directories, which can indicate proxy execution of a malicious CPL file via control.exe or rundll32.
+references:
+    - https://attack.mitre.org/techniques/T1218/002/
+    - https://www.elastic.co/guide/en/security/current/control-panel-process-with-unusual-arguments.html
+    - https://winevt-kb.readthedocs.io/en/stable/sources/eventlog-providers/Provider-Microsoft-Windows-Program-Compatibility-Assistant.html
+author: 7thFl0w
+date: 2026-11-29
+tags:
+    - attack.stealth
+    - attack.execution
+    - attack.t1218.002
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    service: program-compatibility-assistant
+detection:
+    selection:
+        EventID: 17
+        ResolverName: 'ControlPanelApplet'
+        ExePath|endswith: '.cpl'
+    filter_main_system_paths:
+        ExePath|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+    condition: selection and not filter_main_system_paths
+falsepositives:
+    - Legitimate third-party control panel applets installed outside the Windows system directories
+level: medium

@@ -1,0 +1,31 @@
+title: Inbound Network Connection to Explorer.EXE from Remote Host
+id: 17082fe9-5240-4dec-a4c1-ad557f85107f
+status: test
+description: Detects an inbound network connection (Sysmon Initiated=false) accepted by explorer.exe from a non-loopback address, which can indicate remote activation of DCOM objects hosted in explorer such as ShellWindows or ShellBrowserWindow for lateral movement.
+references:
+    - https://www.elastic.co/guide/en/security/current/incoming-dcom-lateral-movement-with-shellbrowserwindow-or-shellwindows.html
+    - https://attack.mitre.org/techniques/T1021/003/
+author: 7thFl0w
+date: 2026-12-06
+tags:
+    - attack.lateral-movement
+    - attack.t1021.003
+    - d3fend.d3-caa
+logsource:
+    product: windows
+    category: network_connection
+detection:
+    selection:
+        Image|endswith: '\explorer.exe'
+        Initiated: false
+    filter_main_localhost:
+        - SourceIp:
+              - '127.0.0.1'
+              - '::1'
+        - DestinationIp:
+              - '127.0.0.1'
+              - '::1'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Remote administration tools that use DCOM against explorer.exe
+level: medium

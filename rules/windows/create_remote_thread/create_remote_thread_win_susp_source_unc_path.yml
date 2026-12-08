@@ -1,0 +1,24 @@
+title: Remote Thread Created by Process Running From Network Share
+id: 3f8a6d92-14c5-4b7e-9a03-c6e2b5d71f48
+status: test
+description: Detects remote thread creation where the source process image resides on a UNC network path, which can indicate a payload executed from a shared folder performing process injection.
+references:
+    - https://attack.mitre.org/techniques/T1055/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+author: 7thFl0w
+date: 2026-11-19
+tags:
+    - attack.stealth
+    - attack.privilege-escalation
+    - attack.t1055
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    category: create_remote_thread
+detection:
+    selection:
+        SourceImage|startswith: '\\'
+    condition: selection
+falsepositives:
+    - Legitimate software executed from a network share that injects threads into other processes
+level: medium

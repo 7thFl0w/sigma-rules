@@ -1,0 +1,24 @@
+title: Remote Named Pipe Connection To The Windows Event Log Service
+id: a7d3f0b2-4c19-4e85-8f6a-62b19e0c53d8
+status: experimental
+description: Detects a pipe connection to the eventlog named pipe made by the System process, which is how remote clients reach the Event Log RPC interface over SMB. The same path is used by tooling that remotely opens or clears event logs and by public proof-of-concept code that crashes the Event Log service, but it is also used by legitimate remote log collection, so it is best used as a correlation signal with a following WerFault crash or service restart.
+references:
+    - https://attack.mitre.org/techniques/T1562/002/
+    - https://gist.github.com/byt3bl33d3r/3658ab04d232caf14949e84525a1bf72
+author: 7thFl0w
+date: 2026-11-18
+tags:
+    - attack.defense-evasion
+    - attack.t1562.002
+logsource:
+    product: windows
+    category: pipe_created
+detection:
+    selection:
+        EventType: 'ConnectPipe'
+        PipeName: '\eventlog'
+        Image: 'System'
+    condition: selection
+falsepositives:
+    - Legitimate remote event log collection or administration that uses the Event Log RPC interface
+level: low

@@ -1,0 +1,26 @@
+title: RemCom Service Binary Accessed via Network Share
+id: a2305ffe-d0ad-44c4-8b6c-aa66291088a0
+status: test
+description: Detects network share access (Event ID 5145) to a file named RemComSvc.exe, the service binary that RemCom-based remote execution tools (e.g. Impacket psexec.py) copy to a remote host before starting a service through svcctl.
+references:
+    - https://github.com/kavika13/RemCom
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145
+author: 7thFl0w
+date: 2026-12-03
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
+    - attack.t1570
+    - d3fend.d3-iaa
+logsource:
+    product: windows
+    service: security
+    definition: 'The advanced audit policy setting "Object Access > Audit Detailed File Share" must be configured for Success'
+detection:
+    selection:
+        EventID: 5145
+        RelativeTargetName|endswith: 'RemComSvc.exe'
+    condition: selection
+falsepositives:
+    - Legitimate use of RemCom by administrators
+level: high

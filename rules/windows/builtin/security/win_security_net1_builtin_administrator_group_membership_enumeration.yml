@@ -1,0 +1,26 @@
+title: Built-in Administrator Account Group Membership Enumeration via Net1.exe
+id: 6a9d2c04-e1b7-4f53-b8a6-3d5c7e90f142
+status: test
+description: Detects net1.exe, the worker process behind net.exe, enumerating the local group memberships of the built-in Administrator account (RID 500) as recorded by Security Event ID 4798, which can indicate local account discovery.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4798
+    - https://attack.mitre.org/techniques/T1087/001/
+author: 7thFl0w
+date: 2026-11-26
+tags:
+    - attack.discovery
+    - attack.t1087.001
+    - attack.t1069.001
+    - d3fend.d3-lam
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4798
+        TargetSid|endswith: '-500'
+        CallerProcessName|endswith: '\net1.exe'
+    condition: selection
+falsepositives:
+    - Administrators manually running net user administrator during troubleshooting
+level: low

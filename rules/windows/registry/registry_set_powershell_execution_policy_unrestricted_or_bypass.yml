@@ -1,0 +1,26 @@
+title: PowerShell ExecutionPolicy Registry Value Set To Unrestricted Or Bypass
+id: 5e2b9a7c-1d84-4c36-b0f3-a9d6e84c7120
+status: experimental
+description: Detects a registry write that sets the Windows PowerShell ExecutionPolicy value under the ShellIds Microsoft.PowerShell key to Unrestricted or Bypass, which removes the script signing and origin checks for the affected scope. The setting is not a security boundary, so the event is best used as a signal of relaxed script restrictions that should be reviewed together with the process that made the change.
+references:
+    - https://attack.mitre.org/techniques/T1112/
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/registry/registry_set/registry_set_powershell_execution_policy.yml
+author: 7thFl0w
+date: 2026-11-18
+tags:
+    - attack.defense-evasion
+    - attack.t1112
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    selection:
+        TargetObject|endswith: '\ShellIds\Microsoft.PowerShell\ExecutionPolicy'
+        Details:
+            - 'Unrestricted'
+            - 'Bypass'
+    condition: selection
+falsepositives:
+    - Administrators or deployment scripts that intentionally relax the execution policy for software installation or testing
+level: medium

@@ -1,0 +1,27 @@
+title: MSSQL xp_cmdshell Access Attempt While Disabled
+id: 9252df4e-99f5-4621-966e-cc531ec54bad
+status: test
+description: Detects MSSQL error 15281 in the Application log, raised when a session calls xp_cmdshell while the option is turned off, which can indicate probing for command execution through SQL injection or a compromised SQL login.
+references:
+    - https://blog.sqlauthority.com/?p=44673
+    - https://detection.fyi/sigmahq/sigma/windows/builtin/application/mssqlserver/win_mssql_xp_cmdshell_change/
+    - https://www.red-gate.com/simple-talk/databases/sql-server/how-a-microsoft-signed-sql-server-stored-procedure-lets-sysadmins-bypass-disabled-xp_cmdshell/
+author: 7thFl0w
+date: 2026-12-06
+tags:
+    - attack.execution
+    - attack.t1059
+    - d3fend.d3-rapa
+logsource:
+    product: windows
+    service: application
+    # warning: The 'Data' field used in the detection section is the container for the event data as a whole. You may have to adapt the rule for your backend accordingly
+detection:
+    selection:
+        Provider_Name|contains: 'MSSQL' # Note: We use contains to account for named instances and other providers
+        EventID: 15281
+        Data|contains: 'xp_cmdshell'
+    condition: selection
+falsepositives:
+    - Applications or installers that call xp_cmdshell while it is disabled
+level: medium

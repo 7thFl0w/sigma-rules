@@ -1,0 +1,28 @@
+title: Remote Thread With No Start Module Created in Explorer
+id: a95c2e07-83d1-4f6b-b8e4-1d7f0c3a5b69
+status: test
+description: Detects remote thread creation targeting explorer.exe where the thread start address does not belong to any loaded module, which can indicate injected code running from unbacked memory.
+references:
+    - https://attack.mitre.org/techniques/T1055/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+    - https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createremotethread
+author: 7thFl0w
+date: 2026-11-19
+tags:
+    - attack.stealth
+    - attack.privilege-escalation
+    - attack.t1055
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    category: create_remote_thread
+detection:
+    selection:
+        TargetImage|endswith: '\explorer.exe'
+        StartModule:
+            - null
+            - ''
+    condition: selection
+falsepositives:
+    - Security or endpoint products injecting threads into explorer.exe
+level: medium

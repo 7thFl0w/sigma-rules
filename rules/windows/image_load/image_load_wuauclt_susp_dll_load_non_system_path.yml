@@ -1,0 +1,32 @@
+title: Wuauclt Loading DLL From Non-System Location
+id: 7c3e5b1a-2f84-4d6e-9a17-b8e0c4d25f63
+status: test
+description: Detects the Windows Update Client binary (wuauclt.exe) loading a DLL from outside the expected Windows system directories, which can indicate abuse of its update deployment provider handler for proxy execution of an arbitrary DLL.
+references:
+    - https://dtm.uk/wuauclt/
+    - https://raw.githubusercontent.com/SigmaHQ/sigma/da9bb07d642a2826e89702445d32c795209ec108/rules/windows/process_creation/proc_creation_win_wuauclt_dll_loading.yml
+    - https://www.elastic.co/guide/en/security/current/imageload-via-windows-update-auto-update-client.html
+author: 7thFl0w
+date: 2026-11-28
+tags:
+    - attack.stealth
+    - attack.execution
+    - attack.t1218
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    category: image_load
+detection:
+    selection:
+        Image|endswith: '\wuauclt.exe'
+        ImageLoaded|endswith: '.dll'
+    filter_main_system_paths:
+        ImageLoaded|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+            - 'C:\Windows\WinSxS\'
+            - 'C:\Windows\UUS\'
+    condition: selection and not filter_main_system_paths
+falsepositives:
+    - Unknown
+level: high

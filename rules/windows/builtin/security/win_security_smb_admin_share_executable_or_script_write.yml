@@ -1,0 +1,44 @@
+title: Executable or Script File Written to Administrative Share via SMB
+id: a4e81c37-6d52-49b0-8f13-5c7b2e9d0a64
+status: test
+description: Detects an executable, library or script file being written to an administrative share such as C$ or ADMIN$ via SMB by a non-machine account, which is a common step in lateral tool transfer before remote execution.
+references:
+    - https://attack.mitre.org/techniques/T1570/
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145
+    - https://research.splunk.com/endpoint/f63c34fe-a435-11eb-935a-acde48001122/
+author: 7thFl0w
+date: 2026-12-01
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
+    - attack.t1570
+    - d3fend.d3-fca
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5145
+        ShareName|endswith:
+            - '\C$'
+            - '\ADMIN$'
+        AccessList|contains: '%%4417'
+        RelativeTargetName|endswith:
+            - '.exe'
+            - '.dll'
+            - '.bat'
+            - '.cmd'
+            - '.ps1'
+            - '.vbs'
+            - '.scr'
+            - '.sys'
+    filter_machine:
+        SubjectUserName|endswith: '$'
+    filter_loopback:
+        IpAddress:
+            - '::1'
+            - '127.0.0.1'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Software deployment or patching tools staging installers on administrative shares
+level: medium

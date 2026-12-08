@@ -1,0 +1,32 @@
+title: BITS Lock Screen Image Job Downloading Non-Image URL
+id: e60d7a13-95b2-4f48-8c1e-a3d9f0742b58
+status: test
+description: Detects a BITS transfer started by a job titled for lock screen image download where the remote URL does not reference a common image file type, which can indicate abuse of desktopimgdownldr.exe to download arbitrary payloads.
+references:
+    - https://www.sentinelone.com/labs/living-off-windows-land-a-new-native-file-downldr/
+    - https://www.elastic.co/guide/en/security/current/remote-file-download-via-desktopimgdownldr-utility.html
+    - https://attack.mitre.org/techniques/T1105/
+author: 7thFl0w
+date: 2026-11-29
+tags:
+    - attack.command-and-control
+    - attack.t1105
+    - attack.t1197
+    - d3fend.d3-ua
+logsource:
+    product: windows
+    service: bits-client
+detection:
+    selection:
+        EventID: 59
+        name: 'Download LockScreen Image'
+    filter_main_image_url:
+        url|contains:
+            - '.jpg'
+            - '.jpeg'
+            - '.png'
+            - '.bmp'
+    condition: selection and not filter_main_image_url
+falsepositives:
+    - Unknown
+level: high

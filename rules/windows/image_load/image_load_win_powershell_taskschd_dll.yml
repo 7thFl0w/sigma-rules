@@ -1,0 +1,27 @@
+title: PowerShell Loading Task Scheduler COM DLL
+id: 78abccf0-b4be-4fa1-81d0-a9167f63ae07
+name: powershell_taskschd_dll_load
+status: test
+description: Detects a PowerShell process loading taskschd.dll, the Task Scheduler COM API, which scripts use to create or query scheduled tasks locally or on remote hosts; intended as a building block for correlation rather than a standalone alert.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: 7thFl0w
+date: 2026-12-06
+tags:
+    - attack.execution
+    - attack.t1053.005
+    - d3fend.d3-sea
+logsource:
+    product: windows
+    category: image_load
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\powershell_ise.exe'
+        ImageLoaded|endswith: '\taskschd.dll'
+    condition: selection
+falsepositives:
+    - Administrative scripts that manage scheduled tasks
+level: informational

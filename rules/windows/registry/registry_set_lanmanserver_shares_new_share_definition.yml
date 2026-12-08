@@ -1,0 +1,26 @@
+title: Network Share Definition Written to LanmanServer Shares Registry Key
+id: e3a07c58-9b14-4d62-8f35-1c6d90b2a7e4
+status: test
+description: Detects a write to a share definition value under the LanmanServer Shares registry key, which is persisted when a network share is created or modified and may indicate a share prepared for lateral movement or data staging.
+references:
+    - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5142
+    - https://medium.com/falconforce/falconfriday-monitoring-for-public-shares-0xff1a-ece14fe137e1
+    - https://attack.mitre.org/techniques/T1021/002/
+author: 7thFl0w
+date: 2026-12-02
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
+    - d3fend.d3-rapa
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    selection:
+        TargetObject|contains: '\Services\LanmanServer\Shares\'
+    filter_security_subkey:
+        TargetObject|contains: '\Services\LanmanServer\Shares\Security\'
+    condition: selection and not filter_security_subkey
+falsepositives:
+    - Administrators or software creating legitimate file shares
+level: low

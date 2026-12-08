@@ -1,0 +1,62 @@
+title: SMB Named Pipe Probe Candidate via System Process
+id: 1f84c3d6-7a29-4e05-b1d8-92a6e5c07f3b
+name: pipe_created_smb_remote_named_pipe_probe_candidate
+status: test
+description: Detects the System process connecting to a named pipe that is rarely used by ordinary remote clients, as recorded by Sysmon Event ID 18, which is the base event for the correlation rule below.
+references:
+    - https://www.offsec.com/metasploit-unleashed/Scanner_SMB_Auxiliary_Modules
+author: 7thFl0w
+date: 2026-11-27
+tags:
+    - attack.discovery
+logsource:
+    product: windows
+    category: pipe_created
+detection:
+    selection:
+        EventType: 'ConnectPipe'
+        Image: 'System'
+        PipeName:
+            - '\atsvc'
+            - '\browser'
+            - '\epmapper'
+            - '\eventlog'
+            - '\InitShutdown'
+            - '\LSM_API_service'
+            - '\ntsvcs'
+            - '\ROUTER'
+            - '\scerpc'
+            - '\tapsrv'
+            - '\trkwks'
+    condition: selection
+falsepositives:
+    - Unknown
+level: informational
+---
+title: Multiple Uncommon Named Pipes Probed Over SMB in a Short Time Window
+id: e92b6a47-0c5d-48f3-9d1e-b3a7f60c2d85
+status: test
+description: Detects at least five distinct uncommon named pipes being connected by the System process on one host within ten seconds, which is consistent with an SMB named pipe enumeration scanner such as the Metasploit pipe_auditor module.
+references:
+    - https://www.offsec.com/metasploit-unleashed/Scanner_SMB_Auxiliary_Modules
+    - https://docs.metasploit.com/api/Msf/Exploit/Remote/SMB/Client/PipeAuditor.html
+    - https://attack.mitre.org/techniques/T1046/
+author: 7thFl0w
+date: 2026-11-27
+tags:
+    - attack.discovery
+    - attack.t1046
+    - d3fend.d3-rapa
+correlation:
+    type: value_count
+    rules:
+        - pipe_created_smb_remote_named_pipe_probe_candidate
+    group-by:
+        - Computer
+    timespan: 10s
+    condition:
+        gte: 5
+        field: PipeName
+falsepositives:
+    - Remote administration consoles that connect to several Windows services on a server in one session
+level: medium

@@ -1,0 +1,27 @@
+title: Privileged Local Group Enumeration via Net1.exe
+id: 3c1f6a52-8d47-4e0b-9a15-72be41d0c9f3
+status: test
+description: Detects enumeration of the members of the built-in local Administrators or Remote Desktop Users group by net1.exe, the worker process behind net.exe, as recorded by Security Event ID 4799.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4799
+    - https://attack.mitre.org/techniques/T1069/001/
+author: 7thFl0w
+date: 2026-11-25
+tags:
+    - attack.discovery
+    - attack.t1069.001
+    - d3fend.d3-lam
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4799
+        TargetSid:
+            - 'S-1-5-32-544'
+            - 'S-1-5-32-555'
+        CallerProcessName|endswith: '\net1.exe'
+    condition: selection
+falsepositives:
+    - Administrators manually running net localgroup administrators during troubleshooting
+level: medium

@@ -1,0 +1,48 @@
+title: Remote Executable Write to System32 via Admin Share
+id: 9befb56e-6f63-4f54-aa7a-301f7ee20e00
+status: test
+description: Detects a remote client (non-loopback source) requesting write access to an executable, DLL or driver file under System32 or SysWOW64 through the ADMIN$ or C$ share, a pattern used to stage service binaries before remote execution via the Service Control Manager.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+    - https://attack.mitre.org/techniques/T1570/
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145
+author: 7thFl0w
+date: 2026-12-03
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
+    - attack.t1570
+    - d3fend.d3-fca
+logsource:
+    product: windows
+    service: security
+    definition: 'The advanced audit policy setting "Object Access > Audit Detailed File Share" must be configured for Success'
+detection:
+    selection_share_admin:
+        ShareName|endswith: '\ADMIN$'
+        RelativeTargetName|startswith:
+            - 'System32\'
+            - 'SysWOW64\'
+    selection_share_c:
+        ShareName|endswith: '\C$'
+        RelativeTargetName|startswith:
+            - 'Windows\System32\'
+            - 'Windows\SysWOW64\'
+    selection_common:
+        EventID: 5145
+        RelativeTargetName|endswith:
+            - '.exe'
+            - '.dll'
+            - '.sys'
+        AccessList|contains:
+            - '%%4417'
+            - 'WriteData'
+    filter_local:
+        IpAddress:
+            - '::1'
+            - '127.0.0.1'
+            - '::ffff:127.0.0.1'
+    condition: 1 of selection_share_* and selection_common and not filter_local
+falsepositives:
+    - Software deployment or patching tools that push binaries through administrative shares
+level: medium

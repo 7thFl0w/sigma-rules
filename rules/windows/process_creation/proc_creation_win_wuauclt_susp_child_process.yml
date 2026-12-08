@@ -1,0 +1,35 @@
+title: Suspicious Child Process Spawned by Wuauclt
+id: e91d4a58-0b6c-4f27-8c35-a1d7f3b92e04
+status: test
+description: Detects wuauclt.exe (Windows Update Client) spawning a command shell, script host or common proxy-execution binary, which is not expected behavior and can indicate a DLL executed through the update deployment provider handler.
+references:
+    - https://dtm.uk/wuauclt/
+    - https://raw.githubusercontent.com/SigmaHQ/sigma/da9bb07d642a2826e89702445d32c795209ec108/rules/windows/process_creation/proc_creation_win_wuauclt_dll_loading.yml
+    - https://www.elastic.co/guide/en/security/current/imageload-via-windows-update-auto-update-client.html
+author: 7thFl0w
+date: 2026-11-28
+tags:
+    - attack.stealth
+    - attack.execution
+    - attack.t1218
+    - d3fend.d3-psa
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_parent:
+        ParentImage|endswith: '\wuauclt.exe'
+    selection_child:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+    condition: all of selection_*
+falsepositives:
+    - Unknown
+level: high

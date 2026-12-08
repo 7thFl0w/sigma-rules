@@ -1,0 +1,28 @@
+title: Named Pipe Created by Svchost Outside System32
+id: 7c3e5a1d-9b24-4f68-a0d7-2e51c8b94f36
+status: test
+description: Detects named pipe creation by a process named svchost.exe running from a path outside System32 and SysWOW64, which can indicate a renamed service binary such as a PsExec service masquerading as a legitimate Windows process.
+references:
+    - https://attack.mitre.org/techniques/T1036/005/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+author: 7thFl0w
+date: 2026-11-19
+tags:
+    - attack.defense-evasion
+    - attack.t1036.005
+    - d3fend.d3-pa
+logsource:
+    product: windows
+    category: pipe_created
+detection:
+    selection:
+        Image|endswith: '\svchost.exe'
+    filter_main_legit_path:
+        Image|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\Windows\SysWOW64\'
+    condition: selection and not filter_main_legit_path
+falsepositives:
+    - Unknown
+level: high

@@ -1,0 +1,26 @@
+title: Windows Event Log Service Entered Running State
+id: b2d7f41a-6c83-4e95-a1f0-5d9e3c7a8b24
+status: test
+description: Detects the Windows Event Log service entering the running state through a Service Control Manager 7036 event, which occurs on normal boot but can also indicate the service was restarted after being stopped or crashed, so it should be correlated with boot events and logging gaps.
+references:
+    - https://attack.mitre.org/techniques/T1562/002/
+    - https://sigmahq.io/docs/basics/log-sources.html
+author: 7thFl0w
+date: 2026-11-19
+tags:
+    - attack.defense-evasion
+    - attack.t1562.002
+    - d3fend.d3-sdm
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        Provider_Name: 'Service Control Manager'
+        EventID: 7036
+        param1: 'Windows Event Log'
+        param2: 'running'
+    condition: selection
+falsepositives:
+    - System startup or planned restart of the host
+level: low

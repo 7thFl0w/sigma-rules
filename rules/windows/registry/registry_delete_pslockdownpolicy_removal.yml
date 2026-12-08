@@ -1,0 +1,23 @@
+title: PowerShell PSLockdownPolicy Environment Variable Deleted From Registry
+id: c4a7e2d1-6b3f-4f8a-9d15-2e7b0a9c5f64
+status: experimental
+description: Detects deletion of the __PSLockdownPolicy value under the Session Manager Environment registry key, which removes a system-wide PowerShell language mode setting such as Constrained Language Mode. Newly started PowerShell sessions may then run in Full Language mode, so a deletion on a host that relies on this setting should be investigated together with the process that performed it.
+references:
+    - https://attack.mitre.org/techniques/T1112/
+    - https://learn.microsoft.com/en-us/archive/blogs/kfalde/pslockdownpolicy-and-powershell-constrained-language-mode
+    - https://www.blackhillsinfosec.com/constrained-language-mode-bypass-when-pslockdownpolicy-is-used/
+author: 7thFl0w
+date: 2026-11-17
+tags:
+    - attack.defense-evasion
+    - attack.t1112
+logsource:
+    product: windows
+    category: registry_delete
+detection:
+    selection:
+        TargetObject|endswith: '\Control\Session Manager\Environment\__PSLockdownPolicy'
+    condition: selection
+falsepositives:
+    - Administrators or test automation removing the variable after temporarily enabling Constrained Language Mode
+level: medium
